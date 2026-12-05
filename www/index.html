@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>Trip Trak</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1d1f22);--ink:light-dark(#111214,#ececee);--mute:light-dark(#5b5f66,#9ba0a8);--line:light-dark(#cfd1d5,#33363b);--acc:#ff4f00;--accInk:light-dark(#c23a00,#ff7a3d);--dial:light-dark(#111214,#0a0b0c);--dialInk:#f4f4f5;--ok:light-dark(#16794a,#3fcf8e);--bad:light-dark(#b42318,#ff6b5e)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 8px}
+h1{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 b{color:var(--acc)}
+.who{font-size:14px;color:var(--mute);text-align:right}
+.who b{color:var(--ink);font-weight:600}
+h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.dial{background:var(--dial);color:var(--dialInk);border-radius:18px;padding:18px;margin:12px 0}
+.lbl{font-size:13px;color:#a3a7ae}
+.odo{display:flex;gap:3px;margin:6px 0 4px;align-items:flex-end;flex-wrap:wrap}
+.odo span{font:600 clamp(30px,10vw,52px)/1 ui-monospace,"Roboto Mono",Menlo,monospace;background:linear-gradient(#26282c,#0f1012 48%,#1b1d20 52%,#26282c);border:1px solid #2f3237;border-radius:6px;padding:7px 6px;min-width:1.05ch;text-align:center}
+.odo span.t{background:linear-gradient(#ff6a24,#e04400 48%,#c83c00 52%,#ff6a24);border-color:#ff7a3d}
+.odo em{font-style:normal;font-size:16px;color:#a3a7ae;margin-left:6px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.figs div{border-top:1px solid #33363b;padding-top:6px}
+.figs b{display:block;font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.figs b.o{color:#ff7a3d}
+.gpsline{display:flex;align-items:center;gap:8px;font-size:14px;color:#c8cbd0;margin-top:12px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#6b6f76;flex:none}
+.dot.on{background:#3fcf8e;box-shadow:0 0 0 0 rgba(63,207,142,.6);animation:pulse 1.6s infinite}
+.dot.weak{background:#f5b301}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(63,207,142,0)}100%{box-shadow:0 0 0 0 rgba(63,207,142,0)}}
+.route{font-size:15px;color:#e6e7e9;margin-top:6px}
+.route small{display:block;color:#a3a7ae;font-size:13px}
+form{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label .req{color:var(--accInk)}
+input,select,textarea{font:16px system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;min-height:48px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input.gps{border-color:var(--acc)}
+input[type=date]{cursor:pointer}
+.calc{font-size:15px;color:var(--mute)}
+.calc b{color:var(--ink);font-size:20px}
+button{font:600 16px system-ui,-apple-system,Roboto,sans-serif;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.big{width:100%;min-height:58px;font-size:18px}
+button.ghost{background:transparent;color:var(--dialInk);border-color:#4a4e55}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.55}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns>*{flex:1 1 auto}
+.drv{display:flex;gap:8px;align-items:end}.drv label{flex:1}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:4px 0 0}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tools input{grid-column:1/-1}
+.trip{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.trip:first-child{border-top:0}
+.trip .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.trip .dist{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trip .sub{font-size:14px;color:var(--mute)}
+.trip .acts{display:flex;gap:6px;margin-top:4px}
+.trip .acts button{min-height:38px;font-size:14px;padding:0 12px;font-weight:500}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;font-weight:500;color:var(--mute)}
+.tag.Business{border-color:var(--acc);color:var(--accInk)}
+.tag.gpsT{border-color:var(--ok);color:var(--ok)}
+.empty{padding:20px 0;color:var(--mute);text-align:center}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:12px}
+.mo{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:3px}
+.mo i{display:block;width:100%;background:#3a3d43;border-radius:3px 3px 0 0;min-height:2px}
+.mo.cur i{background:var(--acc)}
+.mo small{font-size:11px;color:#a3a7ae}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+ul.list li:first-child{border-top:0}
+ul.list li button{min-height:38px;font-size:14px;font-weight:500}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;background:transparent;min-height:64px;display:grid;place-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mute);padding:6px 0}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--accInk)}
+nav button .rec{display:none;width:8px;height:8px;border-radius:50%;background:var(--acc);position:absolute;margin:-18px 0 0 18px}
+nav button.recording .rec{display:block}
+section[hidden]{display:none}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(520px,calc(100vw - 24px));width:100%;background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h2{margin:0}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:15px;margin:0}
+.sum dt{color:var(--mute)}
+.sum dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.sum dd.big{font-size:24px;font-weight:800;color:var(--accInk)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:none;gap:12px;align-items:center;font-size:15px;z-index:20;max-width:calc(100vw - 24px)}
+.toast.on{display:flex}
+.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:currentColor;font-size:14px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Trip<b>Trak</b></h1>
+  <div class="who" id="who"></div>
+</header>
+
+<!-- ============ TRIP TAB ============ -->
+<section id="tab-trip" aria-label="Log a trip">
+  <div class="card">
+    <div class="drv">
+      <label><span>User / driver <span class="req">*</span></span><select id="fDriver"></select></label>
+      <button type="button" id="goUsers">Users</button>
+    </div>
+  </div>
+
+  <!-- GPS card: idle -->
+  <div class="dial" id="gpsIdle">
+    <div class="lbl">GPS trip</div>
+    <p style="margin:6px 0 14px;color:#d4d6da;font-size:15px">Tap start when you set off. Trip Trak records your route distance and fills in the starting and ending location and mileage for you.</p>
+    <button type="button" class="pri big" id="gpsStart">Start GPS trip</button>
+  </div>
+
+  <!-- GPS card: tracking -->
+  <div class="dial" id="gpsLive" hidden>
+    <div class="lbl">Odometer now (estimated)</div>
+    <div class="odo" id="liveOdo"></div>
+    <div class="figs">
+      <div><span class="lbl">This trip</span><b class="o" id="liveDist">0.0</b></div>
+      <div><span class="lbl">Time</span><b id="liveTime">0:00</b></div>
+      <div><span class="lbl">Speed</span><b id="liveSpeed">–</b></div>
+    </div>
+    <div class="route" id="liveRoute"></div>
+    <div class="gpsline"><span class="dot" id="gpsDot"></span><span id="gpsMsg">Finding GPS signal…</span></div>
+    <div class="btns" style="margin-top:14px">
+      <button type="button" class="pri big" id="gpsEnd">End trip</button>
+    </div>
+    <div class="btns" style="margin-top:8px"><button type="button" class="ghost" id="gpsCancel">Cancel trip</button></div>
+  </div>
+
+  <div class="card">
+    <h2 id="fTitle">Trip details</h2>
+    <form id="form" autocomplete="off" novalidate>
+      <div class="row">
+        <label><span>Date <span class="req">*</span></span><input type="date" id="fDate" required></label>
+        <label>Category<select id="fCat"><option>Business</option><option>Personal</option><option>Medical</option><option>Charity</option></select></label>
+      </div>
+      <label>Purpose<input id="fPurpose" placeholder="Client meeting, site visit…" maxlength="120"></label>
+      <div class="row">
+        <label><span>Starting location <span class="req">*</span></span><input id="fFrom" list="places" maxlength="100" required></label>
+        <label><span>Starting mileage <span class="req">*</span></span><input type="number" id="fStart" inputmode="decimal" min="0" step="0.1" required></label>
+      </div>
+      <div class="row">
+        <label><span>Ending location <span class="req">*</span></span><input id="fTo" list="places" maxlength="100" required></label>
+        <label><span>Ending mileage <span class="req">*</span></span><input type="number" id="fEnd" inputmode="decimal" min="0" step="0.1" required></label>
+      </div>
+      <datalist id="places"></datalist>
+      <label>Notes<textarea id="fNotes" rows="2" maxlength="300"></textarea></label>
+      <div class="calc" id="calc">Enter the starting and ending mileage.</div>
+      <div class="btns">
+        <button class="pri big" type="submit" id="save">Complete trip</button>
+      </div>
+      <div class="btns"><button type="button" id="cancelEdit" hidden>Cancel edit</button><button type="button" id="clearForm">Clear form</button></div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ HISTORY TAB ============ -->
+<section id="tab-hist" aria-label="Trip history" hidden>
+  <div class="dial">
+    <div class="lbl" id="yrLbl">Miles driven this year</div>
+    <div class="odo" id="odo"></div>
+    <div class="figs">
+      <div><span class="lbl">Business</span><b class="o" id="fBiz">0</b></div>
+      <div><span class="lbl">Trips</span><b id="fTrips">0</b></div>
+      <div><span class="lbl">This month</span><b id="fMonth">0</b></div>
+    </div>
+    <div class="months" id="months"></div>
+  </div>
+  <div class="card">
+    <h2>Trip history</h2>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search purpose, place, notes" aria-label="Search trips">
+      <select id="df" aria-label="User"></select>
+      <select id="yf" aria-label="Year"></select>
+      <select id="cf" aria-label="Category"><option value="">All categories</option><option>Business</option><option>Personal</option><option>Medical</option><option>Charity</option></select>
+      <select id="mf" aria-label="Month"><option value="">All months</option></select>
+    </div>
+    <div class="btns" style="margin-bottom:10px">
+      <button type="button" class="pri" id="pdf">Create PDF</button>
+      <button type="button" id="csv">Export CSV</button>
+    </div>
+    <p class="note" id="listNote"></p>
+    <div id="rows"></div>
+  </div>
+</section>
+
+<!-- ============ USERS / SETTINGS TAB ============ -->
+<section id="tab-set" aria-label="Users and settings" hidden>
+  <div class="card">
+    <h2>Users</h2>
+    <div class="drv"><label>Add a user<input id="newDrv" maxlength="40" placeholder="Name"></label><button type="button" class="pri" id="addDrv">Add</button></div>
+    <ul class="list" id="drvList" style="margin-top:10px"></ul>
+  </div>
+  <div class="card">
+    <h2>Settings</h2>
+    <form id="setForm">
+      <label>Units<select id="sUnit"><option value="mi">Miles</option><option value="km">Kilometres</option></select></label>
+      <label>Look up street addresses from GPS<select id="sGeo"><option value="on">On (needs internet)</option><option value="off">Off (save GPS coordinates only)</option></select></label>
+    </form>
+    <p class="note">Places you name yourself (for example "Home" or "Office") are remembered. The next time a GPS trip starts or ends within about 150 m of one, that name is used.</p>
+  </div>
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="note">Your trips are stored only on this phone. Make a backup now and then, and save it to Google Drive or email it to yourself.</p>
+    <div class="btns"><button type="button" id="backup">Back up trips</button><button type="button" id="restoreBtn">Restore backup</button></div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  </div>
+  <div class="card">
+    <h2>GPS tips</h2>
+    <p class="note">When asked, allow location access. While a trip is recording, Trip Trak shows a notification so it can keep counting with the screen off. If trips stop counting when the phone is locked, open Android Settings → Apps → Trip Trak → Battery and choose "Unrestricted".</p>
+    <p class="note">GPS can't read your car's odometer. Starting mileage carries over from the user's last trip; enter it yourself for the first trip or if it's wrong. Ending mileage = starting mileage + the GPS distance.</p>
+  </div>
+</section>
+</div>
+
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" aria-selected="true" data-tab="trip" id="navTrip"><span class="rec"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Trip</button>
+  <button role="tab" aria-selected="false" data-tab="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>History</button>
+  <button role="tab" aria-selected="false" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>Users</button>
+</nav>
+
+<dialog id="confirm" aria-labelledby="cTitle">
+  <div class="dlg">
+    <h2 id="cTitle">Complete this trip?</h2>
+    <dl class="sum" id="cSum"></dl>
+    <p class="note" id="cNote" style="margin:0"></p>
+    <div class="btns">
+      <button type="button" class="pri big" id="cYes">Confirm &amp; save</button>
+    </div>
+    <div class="btns">
+      <button type="button" id="cNo">Go back and edit</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="aTitle">
+  <div class="dlg">
+    <h2 id="aTitle"></h2>
+    <p id="aMsg" style="margin:0"></p>
+    <div class="btns"><button type="button" id="aNo">Keep</button><button type="button" class="pri" id="aYes">OK</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button type="button" id="tUndo">Undo</button></div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

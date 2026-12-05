@@ -1,0 +1,10 @@
+{
+  "appId": "com.triptrak.app",
+  "appName": "Trip Trak",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true,
+    "adjustMarginsForEdgeToEdge": "force",
+    "allowMixedContent": false
+  }
+}

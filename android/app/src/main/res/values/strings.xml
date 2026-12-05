@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Trip Trak</string>
+    <string name="title_activity_main">Trip Trak</string>
+    <string name="package_name">com.triptrak.app</string>
+    <string name="custom_url_scheme">com.triptrak.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Trip recording</string>
+    <string name="capacitor_background_geolocation_notification_icon">drawable/ic_tracking</string>
+    <string name="capacitor_background_geolocation_notification_color">#FF4F00</string>
+</resources>

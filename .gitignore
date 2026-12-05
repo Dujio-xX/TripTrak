@@ -1,0 +1,7 @@
+node_modules/
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/public/
+*.log
+.DS_Store

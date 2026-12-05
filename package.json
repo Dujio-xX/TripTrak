@@ -1,0 +1,24 @@
+{
+  "name": "trip-trak",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trip Trak mileage tracker for Android",
+  "scripts": {
+    "copy-libs": "node scripts/copy-libs.js",
+    "sync": "npm run copy-libs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "1.3.2",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/local-notifications": "7.0.7",
+    "@capacitor/preferences": "7.0.4",
+    "@capacitor/share": "7.0.4",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.9"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}
